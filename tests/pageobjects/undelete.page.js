@@ -20,15 +20,11 @@ class UndeletePage extends Page {
 	}
 
 	get searchResults() {
-		return $$( '#undeleteResultsList li.undeleteResult' );
+		return $$( '#mw-undelete-results li.undeleteResult' );
 	}
 
 	searchResult( title ) {
-		return $( `//ul[@id="undeleteResultsList"]/li[contains(@class, "undeleteResult")][a[text()="${ title }"]]` );
-	}
-
-	get revisionRows() {
-		return $$( 'ul.mw-undelete-revlist li' );
+		return $( `//ul[@id="mw-undelete-results"]/li[contains(@class, "undeleteResult")][a[text()="${ title }"]]` );
 	}
 
 	get revisionCheckboxes() {
