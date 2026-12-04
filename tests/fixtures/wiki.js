@@ -54,6 +54,18 @@ export async function revisionCount( apiClient, title ) {
 	return ( response.query.pages[ 0 ].revisions || [] ).length;
 }
 
+export async function deletedTimestamps( apiClient, title ) {
+	const response = await apiClient.request( {
+		action: 'query',
+		prop: 'deletedrevisions',
+		drvprop: 'timestamp',
+		drvlimit: 'max',
+		titles: title,
+		formatversion: 2
+	} );
+	return response.query.pages[ 0 ].deletedrevisions.map( ( revision ) => toMwTimestamp( revision.timestamp ) );
+}
+
 export async function deletePage( apiClient, title, { reason = 'e2e fixture deletion', deleteTalk = false } = {} ) {
 	return apiClient.request( {
 		action: 'delete',

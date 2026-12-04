@@ -4,7 +4,7 @@ import { createApiClient } from 'wdio-mediawiki/Api.js';
 import { getTestString } from 'wdio-mediawiki/Util.js';
 import PermissionsErrorPage from '../pageobjects/permissions.page.js';
 import UndeletePage from '../pageobjects/undelete.page.js';
-import { createRevisions, createUser, deletePage, pageInfo, revisionCount } from '../fixtures/wiki.js';
+import { createRevisions, createUser, deletePage, deletedTimestamps, pageInfo, revisionCount } from '../fixtures/wiki.js';
 
 describe( 'Page undeletion', () => {
 	let apiClient, name, firstContent, secondContent;
@@ -53,11 +53,10 @@ describe( 'Page undeletion', () => {
 		await UndeletePage.open( name );
 
 		await expect( UndeletePage.heading ).toHaveText( 'View and undelete deleted pages' );
-		await expect( UndeletePage.revisionCheckboxes ).toBeElementsArrayOfSize( 2 );
-		await expect( UndeletePage.revisionCheckboxes[ 0 ] ).toHaveAttribute( 'name', `ts${ second }` );
-		await expect( UndeletePage.revisionCheckboxes[ 1 ] ).toHaveAttribute( 'name', `ts${ first }` );
-		await expect( UndeletePage.revisionCheckboxes[ 0 ] ).not.toBeSelected();
-		await expect( UndeletePage.revisionCheckboxes[ 1 ] ).not.toBeSelected();
+		expect( await UndeletePage.revisionCheckboxes.map( ( checkbox ) => checkbox.getAttribute( 'name' ) ) )
+			.toEqual( [ `ts${ first }`, `ts${ second }` ] );
+		expect( await UndeletePage.revisionCheckboxes.map( ( checkbox ) => checkbox.isSelected() ) )
+			.toEqual( [ false, false ] );
 	} );
 
 	it( 'FR-6 AC-2: should show the source of a deleted revision', async () => {
@@ -94,7 +93,10 @@ describe( 'Page undeletion', () => {
 	} );
 
 	it( 'FR-7 AC-3: should invert the revision selection', async () => {
-		const [ first, second ] = await createDeletedPage();
+		await apiClient.edit( name, firstContent, 'first revision' );
+		await apiClient.edit( name, secondContent, 'second revision' );
+		await deletePage( apiClient, name );
+		const [ second, first ] = await deletedTimestamps( apiClient, name );
 
 		await UndeletePage.open( name );
 		await UndeletePage.revisionCheckbox( second ).click();
